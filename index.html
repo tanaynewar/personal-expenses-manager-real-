@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinancePro – Smart Budget Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: rgba(255,255,255,0.07);
+  --accent: #4fffb0;
+  --accent2: #5b9cf6;
+  --danger: #ff5f6d;
+  --text: #f0f4ff;
+  --muted: #8892a4;
+  --income: #4fffb0;
+  --expense: #ff5f6d;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(79,255,176,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(91,156,246,0.07) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* NAV */
+nav {
+  position: sticky; top:0; z-index:100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  height: 64px;
+  background: rgba(10,14,26,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 20px;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+.nav-links { display:flex; gap:6px; }
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text);
+  background: var(--surface2);
+}
+.nav-links a.active { color: var(--accent); }
+
+/* PAGE WRAPPER */
+.page { position:relative; z-index:1; }
+
+/* HERO */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  padding: 100px 80px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(79,255,176,0.1);
+  border: 1px solid rgba(79,255,176,0.25);
+  color: var(--accent);
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+.hero-badge span { width:6px; height:6px; background:var(--accent); border-radius:50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+h1 em { font-style: normal; color: var(--accent); }
+.hero-sub {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+  margin-bottom: 36px;
+  max-width: 440px;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent);
+  color: #0a0e1a;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  text-decoration: none;
+  border: none; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(79,255,176,0.3); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 12px;
+}
+.btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: var(--surface2); }
+
+/* HERO VISUAL */
+.hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: floatUp 1s ease both;
+}
+@keyframes floatUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.mini-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mini-card-icon { font-size: 28px; }
+.mini-card-label { font-size: 12px; color: var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.mini-card-value { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; }
+.mini-card-value.green { color: var(--income); }
+.mini-card-value.red { color: var(--expense); }
+.mini-card-value.blue { color: var(--accent2); }
+
+/* FEATURES */
+.features {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 80px 100px;
+}
+.features-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  transition: all 0.25s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.feature-card:hover {
+  border-color: rgba(79,255,176,0.25);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.feature-icon {
+  width: 44px; height: 44px;
+  background: rgba(79,255,176,0.1);
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+.feature-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.feature-card p { color: var(--muted); font-size: 14px; line-height:1.6; margin-bottom: 16px; }
+.feature-link { color: var(--accent); font-size: 13px; font-weight: 500; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ANIMATIONS */
+.fade-in { animation: fadeIn 0.6s ease both; }
+.fade-in-delay { animation: fadeIn 0.6s ease 0.2s both; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">◈ FinancePro</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="income.html">Income</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="details.html">Details</a>
+    <a href="feedback.html">Feedback</a>
+  </div>
+</nav>
+
+<div class="page">
+  <section class="hero fade-in">
+    <div>
+      <div class="hero-badge"><span></span> Student Budget System</div>
+      <h1>Take control of your <em>finances</em></h1>
+      <p class="hero-sub">Track income and expenses, set category limits, and understand your spending patterns — all in one clean dashboard.</p>
+      <a href="dashboard.html" class="btn-primary">Open Dashboard →</a>
+      <a href="transactions.html" class="btn-secondary">View Transactions</a>
+    </div>
+    <div class="hero-visual">
+      <div class="mini-card">
+        <div class="mini-card-icon">💰</div>
+        <div>
+          <div class="mini-card-label">Total Income</div>
+          <div class="mini-card-value green" id="heroIncome">₹0</div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-icon">💸</div>
+        <div>
+          <div class="mini-card-label">Total Expenses</div>
+          <div class="mini-card-value red" id="heroExpense">₹0</div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-card-icon">📊</div>
+        <div>
+          <div class="mini-card-label">Balance</div>
+          <div class="mini-card-value blue" id="heroBalance">₹0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features fade-in-delay">
+    <div class="features-title">Everything you need</div>
+    <div class="features-grid">
+      <a href="income.html" class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Income Tracking</h3>
+        <p>Log salary, scholarships, and all earnings with category and date.</p>
+        <div class="feature-link">Add Income →</div>
+      </a>
+      <a href="expenses.html" class="feature-card">
+        <div class="feature-icon">💸</div>
+        <h3>Expense Tracking</h3>
+        <p>Record groceries, rent, vehicle, entertainment and more.</p>
+        <div class="feature-link">Add Expense →</div>
+      </a>
+      <a href="details.html" class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics & Details</h3>
+        <p>Visual category breakdown and complete transaction history.</p>
+        <div class="feature-link">View Details →</div>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 FinancePro — Student Budget Tracker</span>
+    <span>Built with 💙</span>
+  </footer>
+</div>
+
+<script>
+  const tx = JSON.parse(localStorage.getItem('transactions')) || [];
+  let inc = 0, exp = 0;
+  tx.forEach(t => t.type === 'income' ? inc += t.amount : exp += t.amount);
+  document.getElementById('heroIncome').textContent = '₹' + inc.toLocaleString('en-IN');
+  document.getElementById('heroExpense').textContent = '₹' + exp.toLocaleString('en-IN');
+  const bal = inc - exp;
+  const balEl = document.getElementById('heroBalance');
+  balEl.textContent = '₹' + Math.abs(bal).toLocaleString('en-IN');
+  if (bal < 0) { balEl.classList.remove('blue'); balEl.classList.add('red'); }
+</script>
+</body>
+</html>

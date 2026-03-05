@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback – FinancePro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--border:rgba(255,255,255,0.07);--accent:#4fffb0;--accent2:#5b9cf6;--danger:#ff5f6d;--text:#f0f4ff;--muted:#8892a4;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(91,156,246,0.08) 0%,transparent 60%);pointer-events:none;z-index:0;}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(10,14,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--accent);letter-spacing:-0.5px;text-decoration:none;}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{color:var(--muted);text-decoration:none;padding:6px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:all 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--surface2);}
+.nav-links a.active{color:var(--accent);}
+.page{position:relative;z-index:1;min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px;}
+
+.card{width:100%;max-width:500px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:40px;animation:fadeIn 0.5s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.card-icon{width:52px;height:52px;background:rgba(91,156,246,0.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px;}
+.card h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px;}
+.card p{color:var(--muted);font-size:14px;margin-bottom:32px;line-height:1.6;}
+
+.field{margin-bottom:18px;}
+label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;}
+input,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:12px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;resize:none;}
+input:focus,textarea:focus{border-color:var(--accent2);}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+
+/* RATING */
+.rating{display:flex;gap:8px;margin-top:2px;}
+.star{font-size:24px;cursor:pointer;opacity:0.3;transition:all 0.15s;user-select:none;}
+.star.active{opacity:1;}
+.star:hover{transform:scale(1.2);}
+
+button.btn-submit{width:100%;padding:14px;background:var(--accent2);color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;border:none;border-radius:12px;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+button.btn-submit:hover{box-shadow:0 8px 30px rgba(91,156,246,0.35);transform:translateY(-1px);}
+
+.success{display:none;text-align:center;padding:32px 0;}
+.success .emoji{font-size:52px;margin-bottom:16px;}
+.success h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+.success p{color:var(--muted);font-size:14px;margin-bottom:24px;}
+.success a{color:var(--accent);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">◈ FinancePro</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="income.html">Income</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="details.html">Details</a>
+    <a href="feedback.html" class="active">Feedback</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="card">
+    <div id="formView">
+      <div class="card-icon">💬</div>
+      <h1>Share your feedback</h1>
+      <p>Help us improve FinancePro. Your thoughts are valued and appreciated.</p>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" id="mobile" placeholder="10-digit number" maxlength="10">
+      </div>
+      <div class="field">
+        <label>Rating</label>
+        <div class="rating" id="ratingStars">
+          <span class="star" data-val="1">⭐</span>
+          <span class="star" data-val="2">⭐</span>
+          <span class="star" data-val="3">⭐</span>
+          <span class="star" data-val="4">⭐</span>
+          <span class="star" data-val="5">⭐</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Your Feedback</label>
+        <textarea id="feedback" rows="4" placeholder="Tell us what you think..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitFeedback()">Submit Feedback →</button>
+    </div>
+
+    <div class="success" id="successView">
+      <div class="emoji">🎉</div>
+      <h2>Thank you!</h2>
+      <p>Your feedback has been submitted successfully. We appreciate you taking the time.</p>
+      <a href="dashboard.html">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let rating = 0;
+const stars = document.querySelectorAll('.star');
+
+stars.forEach(s => {
+  s.addEventListener('click', () => {
+    rating = parseInt(s.dataset.val);
+    stars.forEach((st, i) => st.classList.toggle('active', i < rating));
+  });
+  s.addEventListener('mouseenter', () => {
+    const val = parseInt(s.dataset.val);
+    stars.forEach((st, i) => st.classList.toggle('active', i < val));
+  });
+});
+
+document.getElementById('ratingStars').addEventListener('mouseleave', () => {
+  stars.forEach((st, i) => st.classList.toggle('active', i < rating));
+});
+
+function submitFeedback() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const mobile = document.getElementById('mobile').value.trim();
+  const feedback = document.getElementById('feedback').value.trim();
+
+  if (!name) { alert('Please enter your name.'); return; }
+  if (!email || !email.includes('@')) { alert('Please enter a valid email.'); return; }
+  if (mobile && mobile.length !== 10) { alert('Please enter a valid 10-digit mobile number.'); return; }
+  if (!feedback) { alert('Please write your feedback.'); return; }
+
+  document.getElementById('formView').style.display = 'none';
+  document.getElementById('successView').style.display = 'block';
+}
+</script>
+</body>
+</html>

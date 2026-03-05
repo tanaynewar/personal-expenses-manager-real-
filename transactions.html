@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactions – FinancePro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--border:rgba(255,255,255,0.07);--accent:#4fffb0;--accent2:#5b9cf6;--danger:#ff5f6d;--text:#f0f4ff;--muted:#8892a4;--income:#4fffb0;--expense:#ff5f6d;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 50% -5%,rgba(91,156,246,0.07) 0%,transparent 55%);pointer-events:none;z-index:0;}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(10,14,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--accent);letter-spacing:-0.5px;text-decoration:none;}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{color:var(--muted);text-decoration:none;padding:6px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:all 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--surface2);}
+.nav-links a.active{color:var(--accent);}
+.page{position:relative;z-index:1;padding:48px 72px;max-width:1100px;margin:0 auto;}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;}
+.page-header h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:6px;}
+.page-header p{color:var(--muted);}
+.filter-bar{display:flex;gap:10px;align-items:center;}
+.filter-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;}
+.filter-btn.active{background:var(--surface);color:var(--text);border-color:rgba(255,255,255,0.15);}
+.filter-btn.income.active{color:var(--income);border-color:rgba(79,255,176,0.3);background:rgba(79,255,176,0.06);}
+.filter-btn.expense.active{color:var(--expense);border-color:rgba(255,95,109,0.3);background:rgba(255,95,109,0.06);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;padding:14px 20px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);}
+tbody tr{transition:background 0.15s;}
+tbody tr:hover{background:var(--surface2);}
+tbody td{padding:16px 20px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+.type-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;text-transform:capitalize;}
+.type-badge.income{background:rgba(79,255,176,0.1);color:var(--income);}
+.type-badge.expense{background:rgba(255,95,109,0.1);color:var(--expense);}
+.amount-cell{font-family:'Syne',sans-serif;font-weight:700;}
+.amount-cell.income{color:var(--income);}
+.amount-cell.expense{color:var(--expense);}
+.cat-badge{background:var(--surface2);color:var(--muted);padding:3px 10px;border-radius:100px;font-size:12px;}
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-state .emoji{font-size:48px;margin-bottom:16px;}
+.empty-state a{color:var(--accent);text-decoration:none;}
+.summary-row{display:flex;gap:16px;margin-bottom:24px;}
+.sum-chip{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 20px;flex:1;text-align:center;}
+.sum-chip-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+.sum-chip-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+.sum-chip-val.green{color:var(--income);}
+.sum-chip-val.red{color:var(--expense);}
+.sum-chip-val.blue{color:var(--accent2);}
+.fade-in{animation:fadeIn 0.5s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">◈ FinancePro</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="income.html">Income</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="transactions.html" class="active">Transactions</a>
+    <a href="details.html">Details</a>
+    <a href="feedback.html">Feedback</a>
+  </div>
+</nav>
+
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1>Transactions</h1>
+      <p>Complete history of all entries</p>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn income" onclick="setFilter('income',this)">Income</button>
+      <button class="filter-btn expense" onclick="setFilter('expense',this)">Expenses</button>
+    </div>
+  </div>
+
+  <div class="summary-row">
+    <div class="sum-chip">
+      <div class="sum-chip-label">Income</div>
+      <div class="sum-chip-val green" id="sumIncome">₹0</div>
+    </div>
+    <div class="sum-chip">
+      <div class="sum-chip-label">Expenses</div>
+      <div class="sum-chip-val red" id="sumExpense">₹0</div>
+    </div>
+    <div class="sum-chip">
+      <div class="sum-chip-label">Balance</div>
+      <div class="sum-chip-val blue" id="sumBalance">₹0</div>
+    </div>
+    <div class="sum-chip">
+      <div class="sum-chip-label">Total entries</div>
+      <div class="sum-chip-val" id="sumCount">0</div>
+    </div>
+  </div>
+
+  <div class="card" id="tableCard"></div>
+</div>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+let currentFilter = 'all';
+
+function fmt(n) { return '₹' + Math.abs(n).toLocaleString('en-IN'); }
+
+// Summary
+const totalInc = transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+const totalExp = transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+document.getElementById('sumIncome').textContent = fmt(totalInc);
+document.getElementById('sumExpense').textContent = fmt(totalExp);
+const bal = totalInc - totalExp;
+const balEl = document.getElementById('sumBalance');
+balEl.textContent = (bal<0?'-':'')+fmt(bal);
+if(bal<0){balEl.classList.remove('blue');balEl.classList.add('red');}
+document.getElementById('sumCount').textContent = transactions.length;
+
+function setFilter(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const filtered = [...transactions].reverse().filter(t => currentFilter === 'all' || t.type === currentFilter);
+  const card = document.getElementById('tableCard');
+
+  if (filtered.length === 0) {
+    card.innerHTML = `<div class="empty-state"><div class="emoji">📋</div>No ${currentFilter === 'all' ? '' : currentFilter} transactions yet.<br>
+      <a href="${currentFilter === 'expense' ? 'expenses' : 'income'}.html">Add one now →</a></div>`;
+    return;
+  }
+
+  const rows = filtered.map(t => `
+    <tr>
+      <td><span class="type-badge ${t.type}">${t.type === 'income' ? '↑' : '↓'} ${t.type}</span></td>
+      <td><span class="cat-badge">${t.category}</span></td>
+      <td class="amount-cell ${t.type}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</td>
+      <td>${t.date}</td>
+      <td style="color:var(--muted)">${t.description || '—'}</td>
+    </tr>
+  `).join('');
+
+  card.innerHTML = `<table>
+    <thead><tr><th>Type</th><th>Category</th><th>Amount</th><th>Date</th><th>Description</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+renderTable();
+</script>
+</body>
+</html>

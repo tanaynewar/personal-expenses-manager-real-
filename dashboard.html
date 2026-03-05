@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – FinancePro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0e1a; --surface:#111827; --surface2:#1a2235;
+  --border:rgba(255,255,255,0.07); --accent:#4fffb0; --accent2:#5b9cf6;
+  --danger:#ff5f6d; --text:#f0f4ff; --muted:#8892a4;
+  --income:#4fffb0; --expense:#ff5f6d;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(79,255,176,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(91,156,246,0.06) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(10,14,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--accent);letter-spacing:-0.5px;text-decoration:none;}
+.nav-links{display:flex;gap:6px;}
+.nav-links a{color:var(--muted);text-decoration:none;padding:6px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:all 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--surface2);}
+.nav-links a.active{color:var(--accent);}
+
+.page{position:relative;z-index:1;padding:48px 72px;max-width:1280px;margin:0 auto;}
+
+.page-header{margin-bottom:40px;}
+.page-header h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:6px;}
+.page-header p{color:var(--muted);font-size:15px;}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;position:relative;overflow:hidden;transition:transform 0.2s;}
+.stat-card:hover{transform:translateY(-3px);}
+.stat-card::after{content:'';position:absolute;inset:0;opacity:0.05;border-radius:20px;}
+.stat-card.income-card::after{background:var(--income);}
+.stat-card.expense-card::after{background:var(--expense);}
+.stat-card.balance-card::after{background:var(--accent2);}
+.stat-label{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px;font-weight:600;}
+.stat-value{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:8px;}
+.stat-card.income-card .stat-value{color:var(--income);}
+.stat-card.expense-card .stat-value{color:var(--expense);}
+.stat-card.balance-card .stat-value{color:var(--accent2);}
+.stat-sub{font-size:13px;color:var(--muted);}
+.stat-icon{position:absolute;right:24px;top:24px;font-size:28px;opacity:0.6;}
+
+/* PROGRESS BARS */
+.spending-bar{margin-top:16px;}
+.bar-track{height:6px;background:var(--surface2);border-radius:100px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:100px;transition:width 0.8s ease;background:var(--accent2);}
+.bar-fill.over{background:var(--expense);}
+
+/* TWO COLUMNS */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;}
+.card-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+
+/* LIMITS TABLE */
+.limit-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.limit-row:last-child{border-bottom:none;}
+.limit-category{font-size:14px;font-weight:500;}
+.limit-spent{font-size:13px;color:var(--muted);margin-top:2px;}
+.limit-input-wrap{display:flex;align-items:center;gap:8px;}
+.limit-input-wrap span{color:var(--muted);font-size:14px;}
+input[type=number]{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;width:110px;outline:none;transition:border-color 0.2s;}
+input[type=number]:focus{border-color:var(--accent);}
+
+/* RECENT TRANSACTIONS */
+.tx-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.tx-row:last-child{border-bottom:none;}
+.tx-left{display:flex;align-items:center;gap:12px;}
+.tx-dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.tx-dot.income{background:rgba(79,255,176,0.12);}
+.tx-dot.expense{background:rgba(255,95,109,0.12);}
+.tx-name{font-size:14px;font-weight:500;}
+.tx-cat{font-size:12px;color:var(--muted);}
+.tx-amount{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.tx-amount.income{color:var(--income);}
+.tx-amount.expense{color:var(--expense);}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:12px;margin-top:20px;}
+button{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 20px;border-radius:10px;border:none;cursor:pointer;transition:all 0.2s;}
+.btn-save{background:var(--accent);color:#0a0e1a;}
+.btn-save:hover{box-shadow:0 8px 24px rgba(79,255,176,0.35);transform:translateY(-1px);}
+.btn-reset{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.btn-reset:hover{color:var(--expense);border-color:var(--expense);}
+
+.empty-state{text-align:center;padding:40px;color:var(--muted);font-size:14px;}
+
+.fade-in{animation:fadeIn 0.5s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">◈ FinancePro</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="income.html">Income</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="details.html">Details</a>
+    <a href="feedback.html">Feedback</a>
+  </div>
+</nav>
+
+<div class="page fade-in">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Your financial snapshot at a glance</p>
+  </div>
+
+  <div class="summary-grid">
+    <div class="stat-card income-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-label">Total Income</div>
+      <div class="stat-value" id="totalIncome">₹0</div>
+      <div class="stat-sub" id="incomeCount">0 transactions</div>
+    </div>
+    <div class="stat-card expense-card">
+      <div class="stat-icon">💸</div>
+      <div class="stat-label">Total Expenses</div>
+      <div class="stat-value" id="totalExpense">₹0</div>
+      <div class="stat-sub" id="expenseCount">0 transactions</div>
+    </div>
+    <div class="stat-card balance-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-label">Remaining Balance</div>
+      <div class="stat-value" id="balance">₹0</div>
+      <div class="stat-sub" id="balanceNote">–</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">⚙️ Expense Limits by Category</div>
+
+      <div id="limitsTable">
+        <!-- Generated by JS -->
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-save" onclick="saveLimits()">Save Limits</button>
+        <button class="btn-reset" onclick="resetAll()">Reset All Data</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🕐 Recent Transactions</div>
+      <div id="recentTx"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = ['Groceries','Vehicle Services','Home Rent','Entertainment','Other'];
+const CATEGORY_ICONS = {'Groceries':'🛒','Vehicle Services':'🚗','Home Rent':'🏠','Entertainment':'🎬','Other':'📦'};
+
+// BUG FIX: Compute totals from the transactions array (not separate income/expense keys)
+let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+let totalIncome = 0, totalExpense = 0;
+let incomeCount = 0, expenseCount = 0;
+let categorySpent = {};
+CATEGORIES.forEach(c => categorySpent[c] = 0);
+
+transactions.forEach(t => {
+  if (t.type === 'income') { totalIncome += t.amount; incomeCount++; }
+  else {
+    totalExpense += t.amount; expenseCount++;
+    const cat = CATEGORIES.includes(t.category) ? t.category : 'Other';
+    categorySpent[cat] = (categorySpent[cat] || 0) + t.amount;
+  }
+});
+
+const balance = totalIncome - totalExpense;
+
+function fmt(n) { return '₹' + Math.abs(n).toLocaleString('en-IN'); }
+
+document.getElementById('totalIncome').textContent = fmt(totalIncome);
+document.getElementById('totalExpense').textContent = fmt(totalExpense);
+document.getElementById('balance').textContent = (balance < 0 ? '-' : '') + fmt(balance);
+document.getElementById('incomeCount').textContent = incomeCount + ' transaction' + (incomeCount !== 1 ? 's' : '');
+document.getElementById('expenseCount').textContent = expenseCount + ' transaction' + (expenseCount !== 1 ? 's' : '');
+
+const balNote = document.getElementById('balanceNote');
+const balVal = document.getElementById('balance');
+if (balance < 0) {
+  balNote.textContent = 'Over budget';
+  balNote.style.color = 'var(--expense)';
+  balVal.style.color = 'var(--expense)';
+} else if (balance === 0) {
+  balNote.textContent = 'Balanced';
+} else {
+  balNote.textContent = Math.round((balance/totalIncome)*100) + '% of income remaining';
+  balNote.style.color = 'var(--income)';
+}
+
+// Render limits table
+const limitsTable = document.getElementById('limitsTable');
+CATEGORIES.forEach(cat => {
+  const savedLimit = parseFloat(localStorage.getItem('limit_' + cat)) || 0;
+  const spent = categorySpent[cat] || 0;
+  const pct = savedLimit > 0 ? Math.min((spent / savedLimit) * 100, 100) : 0;
+  const over = savedLimit > 0 && spent > savedLimit;
+
+  limitsTable.innerHTML += `
+    <div class="limit-row">
+      <div>
+        <div class="limit-category">${CATEGORY_ICONS[cat]} ${cat}</div>
+        <div class="limit-spent">${over ? '⚠️ Over limit! ' : ''}Spent: ₹${spent.toLocaleString('en-IN')}</div>
+        ${savedLimit > 0 ? `
+        <div class="spending-bar">
+          <div class="bar-track"><div class="bar-fill${over?' over':''}" style="width:${pct}%"></div></div>
+        </div>` : ''}
+      </div>
+      <div class="limit-input-wrap">
+        <span>₹</span>
+        <input type="number" id="limit_${cat.replace(/ /g,'_')}" value="${savedLimit || ''}" placeholder="No limit" min="0">
+      </div>
+    </div>
+  `;
+});
+
+function saveLimits() {
+  CATEGORIES.forEach(cat => {
+    const val = document.getElementById('limit_' + cat.replace(/ /g,'_')).value;
+    if (val) localStorage.setItem('limit_' + cat, val);
+    else localStorage.removeItem('limit_' + cat);
+  });
+  const btn = document.querySelector('.btn-save');
+  btn.textContent = '✓ Saved!';
+  setTimeout(() => { btn.textContent = 'Save Limits'; }, 2000);
+}
+
+function resetAll() {
+  if (confirm('This will delete ALL transactions and limits. Are you sure?')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// Recent transactions
+const recentTx = document.getElementById('recentTx');
+const recent = [...transactions].reverse().slice(0, 6);
+if (recent.length === 0) {
+  recentTx.innerHTML = '<div class="empty-state">No transactions yet.<br>Add income or expenses to get started.</div>';
+} else {
+  recent.forEach(t => {
+    recentTx.innerHTML += `
+      <div class="tx-row">
+        <div class="tx-left">
+          <div class="tx-dot ${t.type}">${t.type === 'income' ? '↑' : '↓'}</div>
+          <div>
+            <div class="tx-name">${t.description || t.category}</div>
+            <div class="tx-cat">${t.category} · ${t.date}</div>
+          </div>
+        </div>
+        <div class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}</div>
+      </div>
+    `;
+  });
+}
+</script>
+</body>
+</html>

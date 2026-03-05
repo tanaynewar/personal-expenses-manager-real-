@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Income – FinancePro</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: rgba(255, 255, 255, 0.07);
+      --accent: #4fffb0;
+      --accent2: #5b9cf6;
+      --danger: #ff5f6d;
+      --text: #f0f4ff;
+      --muted: #8892a4;
+      --income: #4fffb0;
+      --expense: #ff5f6d;
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 40% at 10% 0%, rgba(79, 255, 176, 0.07) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 64px;
+      background: rgba(10, 14, 26, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .nav-links a.active {
+      color: var(--accent);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      padding: 48px 72px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 36px;
+    }
+
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* TOTAL BAR */
+    .total-bar {
+      background: linear-gradient(135deg, rgba(79, 255, 176, 0.12), rgba(79, 255, 176, 0.05));
+      border: 1px solid rgba(79, 255, 176, 0.2);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .total-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--income);
+      font-weight: 600;
+    }
+
+    .total-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--income);
+    }
+
+    /* FORM */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    select option {
+      background: var(--surface2);
+    }
+
+    button.btn-add {
+      width: 100%;
+      padding: 14px;
+      background: var(--income);
+      color: #0a0e1a;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 4px;
+    }
+
+    button.btn-add:hover {
+      box-shadow: 0 8px 30px rgba(79, 255, 176, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: var(--surface2);
+    }
+
+    tbody td {
+      padding: 14px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .amount-cell {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--income);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      background: rgba(79, 255, 176, 0.1);
+      color: var(--income);
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .btn-del {
+      background: rgba(255, 95, 109, 0.1);
+      color: var(--expense);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-del:hover {
+      background: var(--expense);
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">◈ FinancePro</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="income.html" class="active">Income</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="transactions.html">Transactions</a>
+      <a href="details.html">Details</a>
+      <a href="feedback.html">Feedback</a>
+    </div>
+  </nav>
+
+  <div class="page fade-in">
+    <div class="page-header">
+      <h1>Income</h1>
+      <p>Record and manage all your earnings</p>
+    </div>
+
+    <div class="total-bar">
+      <div class="total-label">💰 Total Income</div>
+      <div class="total-value" id="totalIncome">₹0</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Add Income</div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input type="number" id="amount" placeholder="e.g. 15000" min="0">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="category">
+            <option value="">Select category...</option>
+            <option>Salary</option>
+            <option>Scholarship</option>
+            <option>Freelance</option>
+            <option>Business</option>
+            <option>Investment</option>
+            <option>Gift</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="date">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <input type="text" id="description" placeholder="e.g. Monthly salary">
+        </div>
+        <button class="btn-add" onclick="addIncome()">+ Add Income</button>
+      </div>
+
+      <div class="card table-wrap">
+        <div class="card-title">Income History</div>
+        <div id="tableContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+    function fmt(n) { return '₹' + n.toLocaleString('en-IN'); }
+
+    function render() {
+      const incTx = transactions.filter(t => t.type === 'income');
+      const total = incTx.reduce((s, t) => s + t.amount, 0);
+      document.getElementById('totalIncome').textContent = fmt(total);
+
+      const container = document.getElementById('tableContainer');
+      if (incTx.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="emoji">💰</div>No income added yet.<br>Add your first entry!</div>';
+        return;
+      }
+      const rows = [...incTx].reverse().map((t, i) => {
+        const realIdx = transactions.lastIndexOf(t);
+        return `<tr>
+      <td class="amount-cell">+${fmt(t.amount)}</td>
+      <td><span class="cat-badge">${t.category}</span></td>
+      <td>${t.date}</td>
+      <td>${t.description || '—'}</td>
+      <td><button class="btn-del" onclick="deleteIncome(${realIdx})">Delete</button></td>
+    </tr>`;
+      }).join('');
+
+      container.innerHTML = `<table>
+    <thead><tr><th>Amount</th><th>Category</th><th>Date</th><th>Description</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+    }
+
+    function addIncome() {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const category = document.getElementById('category').value;
+      const date = document.getElementById('date').value;
+      const description = document.getElementById('description').value.trim();
+
+      if (!amount || amount <= 0) { alert('Please enter a valid amount.'); return; }
+      if (!category) { alert('Please select a category.'); return; }
+      if (!date) { alert('Please select a date.'); return; }
+
+      transactions.push({ amount, type: 'income', category, date, description });
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+      document.getElementById('amount').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('description').value = '';
+      render();
+    }
+
+    function deleteIncome(idx) {
+      if (confirm('Delete this income entry?')) {
+        transactions.splice(idx, 1);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        render();
+      }
+    }
+
+    // Set today's date as default
+    document.getElementById('date').valueAsDate = new Date();
+    render();
+  </script>
+</body>
+
+</html>
